@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pruebas · Calculadora de horas</title>
+
+    <link rel="stylesheet" href="index.css">
+    <link rel="stylesheet" href="tests/tests.css">
+
+    <script src="scripts/app.js"></script>
+    <script src="scripts/storage.js"></script>
+    <script src="scripts/ui/theme.js"></script>
+</head>
+<body>
+    <header class="app-header">
+        <div class="app-header__inner">
+            <h1 class="app-header__title">Pruebas de la lógica</h1>
+            <a class="button button--ghost" href="index.html">Volver a la app</a>
+        </div>
+    </header>
+
+    <main class="app-main" id="test-results"></main>
+
+    <!-- Código de la aplicación que se prueba -->
+    <script src="scripts/utils/time.js"></script>
+    <script src="scripts/utils/date.js"></script>
+    <script src="scripts/logic/day.js"></script>
+    <script src="scripts/logic/settings.js"></script>
+    <script src="scripts/logic/week.js"></script>
+    <script src="scripts/logic/backup.js"></script>
+    <script src="scripts/logic/csv.js"></script>
+    <script src="scripts/logic/month.js"></script>
+    <script src="scripts/logic/punch.js"></script>
+
+    <!-- Ejecutor y pruebas -->
+    <script src="tests/test-runner.js"></script>
+    <script src="tests/time.test.js"></script>
+    <script src="tests/date.test.js"></script>
+    <script src="tests/day.test.js"></script>
+    <script src="tests/week.test.js"></script>
+    <script src="tests/storage.test.js"></script>
+    <script src="tests/backup.test.js"></script>
+    <script src="tests/month.test.js"></script>
+    <script src="tests/punch.test.js"></script>
+    <script src="tests/breaks.test.js"></script>
+
+    <script>
+        TestRunner.render(TestRunner.run(), document.getElementById('test-results'));
+    </script>
+</body>
+</html>

@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Calculadora de horas semanales trabajadas">
+    <title>Calculadora de horas</title>
+
+    <link rel="stylesheet" href="index.css">
+
+    <!--
+        El tema se aplica antes de pintar la página para evitar el parpadeo
+        entre tema claro y oscuro. Por eso estos scripts no llevan "defer".
+    -->
+    <script src="scripts/app.js"></script>
+    <script src="scripts/storage.js"></script>
+    <script src="scripts/ui/theme.js"></script>
+
+    <!-- Scripts diferidos: se ejecutan en este orden cuando el HTML está listo. -->
+    <script src="scripts/utils/time.js" defer></script>
+    <script src="scripts/utils/date.js" defer></script>
+    <script src="scripts/logic/day.js" defer></script>
+    <script src="scripts/logic/settings.js" defer></script>
+    <script src="scripts/logic/week.js" defer></script>
+    <script src="scripts/logic/backup.js" defer></script>
+    <script src="scripts/logic/csv.js" defer></script>
+    <script src="scripts/logic/month.js" defer></script>
+    <script src="scripts/logic/punch.js" defer></script>
+    <script src="scripts/ui/dom.js" defer></script>
+    <script src="scripts/ui/status.js" defer></script>
+    <script src="scripts/ui/settings-dialog.js" defer></script>
+    <script src="scripts/ui/download.js" defer></script>
+    <script src="scripts/ui/backup-panel.js" defer></script>
+    <script src="scripts/ui/day-card.js" defer></script>
+    <script src="scripts/ui/week-summary.js" defer></script>
+    <script src="scripts/ui/week-view.js" defer></script>
+    <script src="scripts/ui/month-view.js" defer></script>
+    <script src="scripts/ui/tabs.js" defer></script>
+    <script src="scripts/ui/punch-bar.js" defer></script>
+    <script src="scripts/main.js" defer></script>
+</head>
+<body>
+    <a class="skip-link" href="#app">Saltar al contenido</a>
+
+    <header class="app-header">
+        <div class="app-header__inner">
+            <h1 class="app-header__title">Calculadora de horas</h1>
+
+            <div class="app-header__actions">
+                <button type="button" class="button button--ghost" id="settings-open" aria-label="Abrir configuración">
+                    <span aria-hidden="true">⚙️</span>
+                    <span class="button__label">Configuración</span>
+                </button>
+                <button
+                    type="button"
+                    class="button button--ghost"
+                    id="theme-toggle"
+                    aria-label="Cambiar a tema oscuro"
+                >
+                    <span class="theme-toggle__icon" aria-hidden="true">🌙</span>
+                    <span class="theme-toggle__label button__label">Tema oscuro</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="app-main" id="app" tabindex="-1">
+        <!-- Avisos de la aplicación (guardado, errores...). -->
+        <p class="status" id="app-status" role="status" aria-live="polite" hidden></p>
+
+        <!-- Fichaje rápido del día de hoy: lo construye scripts/ui/punch-bar.js. -->
+        <section class="card punch" id="punch" aria-labelledby="punch-title"></section>
+
+        <!-- Pestañas: vista semanal y vista mensual. -->
+        <div class="view-tabs" role="tablist" aria-label="Vista">
+            <button type="button" class="view-tabs__tab" role="tab" id="tab-week"
+                    aria-controls="week" aria-selected="true">Semana</button>
+            <button type="button" class="view-tabs__tab" role="tab" id="tab-month"
+                    aria-controls="month" aria-selected="false" tabindex="-1">Mes</button>
+        </div>
+
+        <!-- Vista semanal: la construye scripts/ui/week-view.js. -->
+        <div class="week" id="week" role="tabpanel" aria-labelledby="tab-week">
+            <noscript>
+                <p class="card">Esta aplicación necesita JavaScript para funcionar.</p>
+            </noscript>
+        </div>
+
+        <!-- Vista mensual (solo consulta): la construye scripts/ui/month-view.js. -->
+        <div class="month" id="month" role="tabpanel" aria-labelledby="tab-month" hidden></div>
+    </main>
+
+    <!-- Ventana de configuración -->
+    <dialog class="dialog" id="settings-dialog" aria-labelledby="settings-title">
+        <form class="dialog__form" id="settings-form" method="dialog" novalidate>
+            <header class="dialog__header">
+                <h2 class="dialog__title" id="settings-title">Configuración</h2>
+                <p class="text-muted">Valores por defecto de cada semana. Podrás cambiarlos en una semana concreta.</p>
+            </header>
+
+            <div class="field">
+                <label class="field__label" for="settings-weekly">Objetivo semanal</label>
+                <input class="field__input" id="settings-weekly" name="weekly" type="text"
+                       inputmode="decimal" autocomplete="off" placeholder="40:00"
+                       aria-describedby="settings-weekly-error">
+                <p class="field__error" id="settings-weekly-error" hidden></p>
+            </div>
+
+            <fieldset class="fieldset">
+                <legend class="field__label">Horas habituales por día</legend>
+                <div class="day-hours">
+                    <div class="field">
+                        <label class="field__label field__label--small" for="settings-daily-0">Lunes</label>
+                        <input class="field__input" id="settings-daily-0" type="text" inputmode="decimal"
+                               autocomplete="off" placeholder="8:00" aria-describedby="settings-daily-0-error">
+                        <p class="field__error" id="settings-daily-0-error" hidden></p>
+                    </div>
+                    <div class="field">
+                        <label class="field__label field__label--small" for="settings-daily-1">Martes</label>
+                        <input class="field__input" id="settings-daily-1" type="text" inputmode="decimal"
+                               autocomplete="off" placeholder="9:00" aria-describedby="settings-daily-1-error">
+                        <p class="field__error" id="settings-daily-1-error" hidden></p>
+                    </div>
+                    <div class="field">
+                        <label class="field__label field__label--small" for="settings-daily-2">Miércoles</label>
+                        <input class="field__input" id="settings-daily-2" type="text" inputmode="decimal"
+                               autocomplete="off" placeholder="9:00" aria-describedby="settings-daily-2-error">
+                        <p class="field__error" id="settings-daily-2-error" hidden></p>
+                    </div>
+                    <div class="field">
+                        <label class="field__label field__label--small" for="settings-daily-3">Jueves</label>
+                        <input class="field__input" id="settings-daily-3" type="text" inputmode="decimal"
+                               autocomplete="off" placeholder="8:00" aria-describedby="settings-daily-3-error">
+                        <p class="field__error" id="settings-daily-3-error" hidden></p>
+                    </div>
+                    <div class="field">
+                        <label class="field__label field__label--small" for="settings-daily-4">Viernes</label>
+                        <input class="field__input" id="settings-daily-4" type="text" inputmode="decimal"
+                               autocomplete="off" placeholder="6:00" aria-describedby="settings-daily-4-error">
+                        <p class="field__error" id="settings-daily-4-error" hidden></p>
+                    </div>
+                </div>
+                <p class="field__hint" id="settings-daily-total" aria-live="polite"></p>
+            </fieldset>
+
+            <div class="field">
+                <label class="field__label" for="settings-lunch">Duración de la comida (minutos)</label>
+                <input class="field__input field__input--short" id="settings-lunch" type="text"
+                       inputmode="numeric" autocomplete="off" placeholder="45"
+                       aria-describedby="settings-lunch-error">
+                <p class="field__error" id="settings-lunch-error" hidden></p>
+            </div>
+
+            <p class="field__hint">Las horas se pueden escribir como 8, 8:30 u 8,5.</p>
+
+            <section class="backup" aria-labelledby="backup-title">
+                <h3 class="field__label" id="backup-title">Copia de seguridad</h3>
+                <p class="field__hint">
+                    Guarda tus datos en un archivo para no perderlos o para pasarlos a otro navegador.
+                    El CSV se abre con Excel.
+                </p>
+                <div class="backup__actions">
+                    <button type="button" class="button button--ghost" id="backup-export-json">Exportar copia (JSON)</button>
+                    <button type="button" class="button button--ghost" id="backup-export-csv">Exportar para Excel (CSV)</button>
+                    <button type="button" class="button button--ghost" id="backup-import">Importar copia (JSON)</button>
+                    <input type="file" id="backup-file" accept=".json,application/json" hidden>
+                </div>
+                <div class="backup__confirm" id="backup-confirm" hidden>
+                    <p id="backup-confirm-text" aria-live="polite"></p>
+                    <div class="backup__confirm-actions">
+                        <button type="button" class="button button--ghost" id="backup-confirm-cancel">Cancelar</button>
+                        <button type="button" class="button button--primary" id="backup-confirm-ok">Importar</button>
+                    </div>
+                </div>
+                <p class="field__error" id="backup-error" role="alert" hidden></p>
+            </section>
+
+            <footer class="dialog__footer">
+                <button type="button" class="button button--ghost" id="settings-reset">Restaurar valores por defecto</button>
+                <div class="dialog__footer-actions">
+                    <button type="button" class="button button--ghost" id="settings-cancel">Cancelar</button>
+                    <button type="submit" class="button button--primary">Guardar</button>
+                </div>
+            </footer>
+        </form>
+    </dialog>
+</body>
+</html>
